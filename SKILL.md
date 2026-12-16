@@ -1,6 +1,6 @@
 ---
 name: wechat-mosaic-cracker
-description: 分析微信聊天截图中的方块马赛克，推测中文原句并复核文字、标点和数字。Use for estimating or checking pixelated Chinese text in WeChat screenshots, including font matching, punctuation, digits and aligned reference comparisons. Skip ordinary OCR and requests to add redactions.
+description: 分析用微信内置图片编辑器的方块马赛克打码的聊天截图，推测中文原句并复核文字、标点和数字。Use for estimating or checking Chinese text pixelated with the square mosaic tool in WeChat’s built-in image editor, including font matching, punctuation, digits and aligned reference comparisons. Skip ordinary OCR and requests to add redactions.
 ---
 
 # 微信马赛克破解 · WeChat Mosaic Cracker
