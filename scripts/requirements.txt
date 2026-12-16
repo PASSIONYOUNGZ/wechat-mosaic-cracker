@@ -1,0 +1,4 @@
+Pillow>=11,<14
+freetype-py>=2.5,<3
+fonttools>=4.55,<5
+Brotli>=1.1,<2

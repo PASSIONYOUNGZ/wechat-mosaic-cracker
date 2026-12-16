@@ -12,7 +12,23 @@ Optional local fonts include HarmonyOS Sans by Huawei Device Co., Ltd., OPPO San
 - Look for repeated block boundaries, brightness changes, exposed strokes and line breaks. A blur, a solid fill or a heavily rescaled image may supply too little information. Leave unsupported positions blank or use □.
 - Estimate the text origin, baseline and pitch separately for each bubble. Full lines can be tighter than a short final line. For multiple versions of a message, align them and avoid counting duplicate samples. Record blind estimates before inspecting any unmasked reference.
 
-## Calibrate with visible text
+## Portable matcher on Windows, macOS and Linux
+
+Run from the skill root with the same Python 3.10+ interpreter throughout. Substitute `python3` or `py -3` if needed. Only run the first line for setup or repair. Dependencies and fonts live in the Codex cache. Matching works offline.
+
+```text
+python scripts/portable.py setup
+python scripts/portable.py probe assets/demo.jpg 188 171 700 140
+python scripts/portable.py scan assets/demo.jpg 200 221 45.145 15 --paper 194 --ink 20 --top 10
+python scripts/portable.py scan assets/demo.jpg 727 431 25 6 "v 我 50" --starts 727,751,763,809,821,849,878 --paper 194 --ink 20 --only
+```
+
+- Give `probe` an image, X, Y, width and height. Pass its grid to `scan` using `--block`, `--gx` and `--gy`. Stop if no stable grid is found.
+- Give `scan` an image, X, baseline Y, pitch, character count and optional equal-length strings. It ranks Han characters and punctuation by default. Use `--top` to limit output, check `ties` for co-leaders and use `--only` to score supplied strings alone. For variable spacing, `--starts` lists each character start, including spaces, plus the end of the line.
+- Estimate pitch and size from clear text. Use `--font` for a local font file instead of MiSans, `--face` for a collection index, `--px` for size, `--dx` and `--dy` for the sample offset, and `--ink` and `--paper` for text and background brightness. Compare errors over identical regions and samples. Preserve ties.
+- Portable mode uses point sampling on regular grids. The zsh commands, environment settings, font ranking, block averaging and aligned reference checks below apply only to the native Mac matcher.
+
+## Native Mac matcher · Calibrate with visible text
 
 Choose 4–10 varied Chinese characters in a clear message with the same styling and background. Avoid usernames, emoji and status bars. Fonts can vary with the app, theme, weight and forwarding history. If no suitable text is visible, try plausible fonts and positions manually and disclose the uncertainty.
 

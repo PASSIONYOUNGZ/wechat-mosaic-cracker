@@ -6,6 +6,8 @@ Some Chinese messages remain readable after you use **the square mosaic tool in 
 
 ## Example
 
+**GPT-6.3 Astra** produced the readings below using this skill. Results may vary by model and screenshot.
+
 | Pixelated screenshot | Original screenshot |
 | :---: | :---: |
 | [![Two pixelated WeChat messages](assets/demo.jpg)](assets/demo.jpg) | [![The same two messages without pixelation](assets/demo-original.jpg)](assets/demo-original.jpg) |
@@ -22,30 +24,28 @@ Both predictions matched the original.
 
 ## Install with one prompt
 
-On an **Apple Silicon Mac** with Codex, Xcode Command Line Tools and Homebrew (`/opt/homebrew`), send this sentence to Codex.
+On **Windows, macOS or Linux**, send this to Codex or another assistant that can install local skills and run commands.
 
 ```text
-Install https://github.com/PASSIONYOUNGZ/wechat-mosaic-cracker in my Codex skills directory and run ./scripts/setup from the repository to install dependencies and run the self-checks.
+Install https://github.com/PASSIONYOUNGZ/wechat-mosaic-cracker and run its self-checks.
 ```
 
-The script uses Homebrew to install missing dependencies, downloads and verifies Xiaomi MiSans font files, then builds the local matcher and checks grid detection and candidate matching against the example above.
+Screenshots can come from Android or iPhone. After installation, reopen your assistant and attach the pixelated screenshot at its original resolution. Try this prompt.
+
+```text
+Use wechat-mosaic-cracker to suggest a reading for each bubble and mark uncertain characters.
+```
 
 <details>
-<summary>Or run one line in Terminal</summary>
+<summary>Setup instructions and requirements</summary>
 
-```zsh
-d="${CODEX_HOME:-$HOME/.codex}/skills/wechat-mosaic-cracker" && git clone https://github.com/PASSIONYOUNGZ/wechat-mosaic-cracker.git "$d" && "$d/scripts/setup"
-```
+Place the repository in the assistant’s skills directory as `wechat-mosaic-cracker`. Codex uses the `skills` directory under `CODEX_HOME`, normally `~/.codex/skills`. Check for local changes before updating an existing installation.
 
-If you already cloned the repository, run `./scripts/setup` from its root.
+From the repository root, run `python scripts/portable.py setup` with Python 3.10 or later. Use `python3` or `py -3` as appropriate. The script uses venv and pip to install dependencies in an isolated environment, downloads and verifies MiSans, then tests grid detection and candidate matching on the example. Initial setup requires network access and compatible binary wheels. Python 3.12 is recommended.
+
+The portable version detects regular square grids, ranks characters and checks whole messages. Apple Silicon Mac users with the native toolchain can also run `./scripts/setup` for automatic font ranking and block averaging. See the [operator guide](references/guide.en.md).
 
 </details>
-
-Once the checks pass, reopen Codex and attach the pixelated screenshot at its original resolution if possible. Try this prompt.
-
-```text
-$wechat-mosaic-cracker Suggest a reading for each bubble and mark uncertain characters.
-```
 
 ## Why can pixelated text still be read?
 

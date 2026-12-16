@@ -6,6 +6,8 @@
 
 ## 实际演示
 
+以下识别结果由 **GPT-6.3 Astra** 配合本 Skill 得出。不同模型和截图的识别效果可能不同。
+
 | 打码截图 | 未打码原图 |
 | :---: | :---: |
 | [![微信消息打码后](assets/demo.jpg)](assets/demo.jpg) | [![同一段微信对话的原图](assets/demo-original.jpg)](assets/demo-original.jpg) |
@@ -20,30 +22,28 @@
 
 ## 一句话安装
 
-在 **Apple Silicon Mac** 上，先准备好 Codex、Xcode 命令行工具和 Homebrew（`/opt/homebrew`）。把下面这句话发给 Codex 即可。
+在 **Windows、macOS 或 Linux** 上，把这句话发给 Codex 或其他能安装本地 Skill、运行命令的 AI 助手。
 
 ```text
-请把 https://github.com/PASSIONYOUNGZ/wechat-mosaic-cracker 安装到我的 Codex 技能目录，并在项目里运行 ./scripts/setup 完成依赖安装和自检。
+请安装 https://github.com/PASSIONYOUNGZ/wechat-mosaic-cracker 并完成自检。
 ```
 
-安装脚本会用 Homebrew 补齐缺失的依赖，下载并校验小米 MiSans 字体分片，然后编译本地工具，用上面的示例检查网格检测和候选文字匹配。
+截图可以来自安卓手机或 iPhone。安装完成后，重新打开助手，附上原始分辨率的打码截图，试试这样问。
+
+```text
+用 wechat-mosaic-cracker 看看这两个气泡里可能写了什么，没把握的字请标出来。
+```
 
 <details>
-<summary>也可以在终端执行这一行</summary>
+<summary>安装步骤与运行要求</summary>
 
-```zsh
-d="${CODEX_HOME:-$HOME/.codex}/skills/wechat-mosaic-cracker" && git clone https://github.com/PASSIONYOUNGZ/wechat-mosaic-cracker.git "$d" && "$d/scripts/setup"
-```
+将仓库放进助手的技能目录，保留目录名 `wechat-mosaic-cracker`。Codex 优先使用 `CODEX_HOME` 下的 `skills`，默认是 `~/.codex/skills`。已有安装时先检查本地改动。
 
-如果已经克隆了仓库，进入项目目录运行 `./scripts/setup` 即可。
+在仓库根目录用 Python 3.10 或更高版本运行 `python scripts/portable.py setup`。按本机情况使用 `python3` 或 `py -3`。脚本通过 venv 和 pip 创建独立环境、安装依赖、下载并校验 MiSans，再用示例检查网格和候选匹配。首次安装需要网络和对应平台的预编译依赖包，推荐 Python 3.12。
+
+通用版支持规则方块检测、逐字候选排序和整句复核。已有 Apple Silicon Mac 原生环境的用户也可以运行 `./scripts/setup`，使用自动字体排序、区块均值匹配等额外功能。详见[操作指南](references/guide.zh-CN.md)。
 
 </details>
-
-自检通过后，重新打开 Codex，附上打码截图，尽量保留原始分辨率。试试下面这句话。
-
-```text
-$wechat-mosaic-cracker 帮我看看两个气泡里可能写了什么，没把握的字请标出来。
-```
 
 ## 为什么打了马赛克还能识别？
 
