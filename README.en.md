@@ -6,9 +6,11 @@ How much of a WeChat message survives pixelation? This Codex skill compares mosa
 
 ## Example
 
-<img src="assets/demo.jpg" alt="Two outgoing messages in green WeChat bubbles covered with pixelated blocks" width="540">
+| Pixelated screenshot | Original screenshot |
+| :---: | :---: |
+| [![Two pixelated WeChat messages](assets/demo.jpg)](assets/demo.jpg) | [![The same two messages without pixelation](assets/demo-original.jpg)](assets/demo-original.jpg) |
 
-**Suggested reading**
+**Prediction from the pixelated screenshot alone**
 
 > 无敌了随便识别，我乱打几个字试试
 >
@@ -16,7 +18,7 @@ How much of a WeChat message survives pixelation? This Codex skill compares mosa
 
 Roughly, “Wow, it can read anything. Let me type something random to test it.” The second message could mean “Send me 50 on WeChat.”
 
-The clearest character in the second bubble is 我. The letter and amount are guesses. Both `30` and `50` fit the samples. No unmasked original was available for verification.
+Both predictions matched the original. In the second message, both `30` and `50` fit the pixelated image. The original confirms `50`.
 
 ## Install
 

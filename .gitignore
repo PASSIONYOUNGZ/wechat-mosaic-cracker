@@ -9,6 +9,7 @@
 *.heic
 *.gif
 !assets/demo.jpg
+!assets/demo-original.jpg
 *.tsv
 *.csv
 *.raw
