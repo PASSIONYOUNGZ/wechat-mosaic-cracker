@@ -18,7 +18,7 @@ How much of a WeChat message survives pixelation? This Codex skill compares mosa
 
 Roughly, “Wow, it can read anything. Let me type something random to test it.” The second message could mean “Send me 50 on WeChat.”
 
-Both predictions matched the original. In the second message, both `30` and `50` fit the pixelated image. The original confirms `50`.
+Both predictions matched the original.
 
 ## Install
 
