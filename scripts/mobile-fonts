@@ -1,0 +1,51 @@
+#!/bin/zsh
+# 从官方原始 ZIP 按校验值导入简体中文字库和随附声明。保留已有文件。
+set -eu
+umask 077
+(( $# )) || { print -u2 '用法 / Usage: mobile-fonts official-font.zip […]'; exit 2; }
+dest="${CODEX_HOME:-$HOME/.codex}/cache/wechat-mosaic-cracker/families"
+mkdir -p "$dest"
+temp=$(mktemp -d "$dest/.import.XXXXXXXX")
+trap 'rm -f "$temp"/*(N.); rmdir "$temp"' EXIT
+extract_member(){
+  /usr/bin/unzip -p "$archive" "$1" > "$temp/$2"
+  [[ -s "$temp/$2" ]] || { print -u2 "空文件 / Empty file $2"; exit 1; }
+}
+for file in "$@"; do
+  archive=${file:A}
+  digest=$(/usr/bin/shasum -a 256 < "$archive")
+  case ${digest%% *} in
+    fb02c86e358cd9aad8d4dfa957ee502381e7ee2e94499a9133add4324b6ce69a)
+      dir='HarmonyOS Sans/HarmonyOS_Sans_SC'
+      extract_member "$dir/LICENSE.txt" 'HarmonyOS-Sans-LICENSE.txt'
+      for wt in Thin Light Regular Medium Bold Black; do
+        name="HarmonyOS_Sans_SC_$wt.ttf"
+        extract_member "$dir/$name" "$name"
+      done ;;
+    4ade22c51d034682c466cec99d8fad941b2541879d4f9dfab17d7187bb6b6a0e)
+      extract_member '*OPPO Sans 3.0 Installation Guide.docx' 'OPPO-Sans-3-Guide.docx'
+      for wt in Regular Medium Bold; do
+        extract_member "*/OPPOSans-$wt.ttf" "OPPOSans-$wt.ttf"
+      done ;;
+    412d10fd4ed8447e31eec913a9bd4814816ce9614c12eaae23f77dcb0f54f97d)
+      extract_member 'OPPO_Sans_4.0/OPPO Sans 4.0 License Notice.txt' 'OPPO-Sans-4-LICENSE.txt'
+      extract_member 'OPPO_Sans_4.0/OPPO Sans 4.0.ttf' 'OPPO-Sans-4.ttf' ;;
+    aba516deb1f7dc4da451e443e284cdf888b7ea4ee61158e928a4ffb6c24eaa11)
+      extract_member 'vivo Sans/*.txt' 'vivo-Sans-LICENSE.txt'
+      extract_member 'vivo Sans/OS/Chinese/Simplified Chinese/vivo Sans SC/vivoSansSCVF.ttf' 'vivoSansSCVF.ttf' ;;
+    *) print -u2 "未验证的字体包 / Unknown archive, verify the official version of $file"; exit 1 ;;
+  esac
+done
+for item in "$temp"/*; do
+  target="$dest/${item:t}"
+  if [[ -L $target ]] || { [[ -e $target ]] && ! cmp -s "$item" "$target"; }; then
+    print -u2 "保留已有文件 / Refusing to overwrite $target"
+    exit 1
+  fi
+done
+for item in "$temp"/*; do
+  target="$dest/${item:t}"
+  [[ -e $target ]] || ln "$item" "$target"
+  cmp -s "$item" "$target"
+  print -r -- "${item:t}"
+done

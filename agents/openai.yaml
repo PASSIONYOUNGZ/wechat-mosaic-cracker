@@ -1,0 +1,4 @@
+interface:
+  display_name: "微信马赛克破解 · WeChat Mosaic Cracker"
+  short_description: "从微信截图推测打码文字 · Compare pixelated WeChat text locally"
+  default_prompt: "用 $wechat-mosaic-cracker 分析这张微信截图，标出不确定的字、标点和数字。Compare plausible readings and flag uncertain characters, punctuation and digits."

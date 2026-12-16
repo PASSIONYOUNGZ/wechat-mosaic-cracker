@@ -1,0 +1,47 @@
+#!/bin/zsh
+set -eu
+umask 077
+dir=${0:A:h}
+cache="${CODEX_HOME:-$HOME/.codex}/cache/wechat-mosaic-cracker"
+if [[ ${1:-} == rank ]]; then
+  export FONT_PATH="${FONT_PATH:-$cache/fonts}"
+  export EXTRA_FONTS="${EXTRA_FONTS:-$cache/families}"
+  unset SYSTEM_FACES
+  if [[ -x /opt/homebrew/bin/fc-list && ${SYSTEM_FONTS:-1} == 1 ]]; then
+    export SYSTEM_FACES="$(/opt/homebrew/bin/fc-list :lang=zh-cn -f '%{file}\t%{index}\n' | LC_ALL=C sort -u)"
+  fi
+  if [[ -z ${SYSTEM_FACES:-} && ${SYSTEM_FONTS:-1} == 1 ]]; then
+    export SYSTEM_FACES=""
+  fi
+elif [[ -n ${PROFILE:-} && ${1:-} != pair && ${1:-} != probe ]]; then
+  # Read fields as data. A profile is never evaluated as shell code.
+  pick=${PICK:-1}
+  [[ $pick == <1-999> ]] || { print -u2 'invalid PICK'; exit 1; }
+  IFS=$'\t' read -r score label PX BOLD FACE INK PAPER GAMMA100 FONT_PATH < <(/usr/bin/sed -n "${pick}p" "$PROFILE") || { print -u2 'invalid PROFILE or PICK'; exit 1; }
+  [[ -n $FONT_PATH ]] || { print -u2 'missing profile font'; exit 1; }
+  export PX BOLD FACE INK PAPER GAMMA100 FONT_PATH
+else
+  export FONT_PATH="${FONT_PATH:-$cache/fonts}"
+fi
+if [[ ${1:-} != rank && ${1:-} != pair && ${1:-} != probe && ! -e $FONT_PATH ]]; then
+  print -u2 '请指定字体或先运行 rank / Set FONT_PATH or use rank with PROFILE.'
+  exit 1
+fi
+mkdir -p "$cache"
+hash=$(cat "$dir/match.cpp" "$dir"/*.hpp | /usr/bin/shasum -a 256)
+bin="$cache/match-${hash%% *}"
+if [[ ! -x $bin ]]; then
+  build=$(mktemp -d "$cache/build.XXXXXXXX")
+  trap 'rm -f "$build/match"; rmdir "$build"' EXIT
+  if [[ ! -x /opt/homebrew/bin/pkg-config ]] || ! /opt/homebrew/bin/pkg-config --exists freetype2; then
+    print -u2 '缺少依赖 / Missing build dependencies. Try brew install pkgconf freetype fontconfig'
+    exit 1
+  fi
+  flags=$(/opt/homebrew/bin/pkg-config --cflags --libs freetype2)
+  /usr/bin/clang++ -std=c++17 -O2 -Wall -Wextra "$dir/match.cpp" ${=flags} \
+    -framework CoreGraphics -framework ImageIO -framework CoreFoundation -o "$build/match"
+  mv "$build/match" "$bin"
+  rmdir "$build"
+  trap - EXIT
+fi
+exec "$bin" "$@"

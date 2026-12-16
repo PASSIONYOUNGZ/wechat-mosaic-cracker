@@ -1,0 +1,25 @@
+#!/bin/zsh
+# 显式运行才联网，只获取清单内缺失的公开字体分片。
+set -eu
+umask 077
+dir=${0:A:h}
+dest="${CODEX_HOME:-$HOME/.codex}/cache/wechat-mosaic-cracker/fonts"
+mkdir -p "$dest"
+cd "$dest"
+while read -r digest file; do
+  case "$file" in
+    digits.woff2) remote='misans-webfont@4.3.1/misans/misans-regular/0.woff2' ;;
+    qm.woff2) remote='misans-webfont@4.3.1/misans/misans-regular/10.woff2' ;;
+    MiSans-Regular.*.woff2) remote="misans@5.0.0/lib/Normal/$file" ;;
+    *) exit 1 ;;
+  esac
+  [[ -f $file ]] && continue
+  tmp=$(mktemp .font.XXXXXXXX)
+  trap 'rm -f "$tmp"' EXIT
+  /usr/bin/curl -q -fsS --retry 2 --max-time 40 "https://cdn.jsdelivr.net/npm/$remote" -o "$tmp"
+  print -r -- "$digest  $tmp" | /usr/bin/shasum -a 256 -c - >/dev/null
+  mv -n "$tmp" "$file"
+  rm -f "$tmp"
+  trap - EXIT
+done < "$dir/fonts.sha256"
+/usr/bin/shasum -a 256 -c "$dir/fonts.sha256"
